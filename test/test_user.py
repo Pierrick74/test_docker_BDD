@@ -17,6 +17,11 @@ def db_connection():
     yield conn
     conn.close()
 
+#Pour clean la bdd apres le test
+def cleanup_user(db_connection, email):
+    cursor = db_connection.cursor()
+    cursor.execute("DELETE FROM user WHERE email_user = %s", (email,))
+    db_connection.commit()
 
 class TestUserTableStructure:
     """Tests sur la structure de la table user"""
@@ -85,7 +90,32 @@ class TestUserTableStructure:
         """)
         result = cursor.fetchone()
         assert result[0] == 'CLIENT', "La valeur par défaut de user_role n'est pas 'CLIENT'"
+        cleanup_user(db_connection, 'test.default@example.com')
+
+    def test__user_is_unique(self, db_connection):
+        """Teste la création d'un nouvel utilisateur"""
+        cursor = db_connection.cursor()
+        new_user = ('Jean', 'Martin', 'jean.martin@example.com', 'password123')
+        cursor.execute("""
+            INSERT INTO user (name_user, surname_user, email_user, password_user)
+            VALUES (%s, %s, %s, %s)
+        """, new_user)
+        db_connection.commit()
+        cursor.execute("""
+            SELECT name_user, surname_user, email_user
+            FROM user
+            WHERE name_user = %s AND surname_user = %s AND email_user = %s AND password_user = %s
+        """, new_user)
+        assert cursor.fetchone() is not None, "La création du nouvel utilisateur a échoué"
+        with pytest.raises(mysql.connector.errors.DatabaseError):
+            cursor.execute("""
+                INSERT INTO user (name_user, surname_user, email_user, password_user)
+                VALUES ('Jean', 'Martin', 'jean.martin@example.com', 'password123')
+            """)
+            db_connection.commit()
         db_connection.rollback()
+        cleanup_user(db_connection, 'jean.martin@example.com')
+
 
 
 class TestUserData:
@@ -130,3 +160,89 @@ class TestUserCRUD:
             WHERE name_user = %s AND surname_user = %s AND email_user = %s AND password_user = %s
         """, new_user)
         assert cursor.fetchone() is not None, "La création du nouvel utilisateur a échoué"
+        cleanup_user(db_connection, 'jean.martin@example.com')
+
+    def test_create_new_user_admin(self, db_connection):
+        """Teste la création d'un nouvel utilisateur avec  'ADMIN'"""
+        cursor = db_connection.cursor()
+        cursor.execute("""
+            INSERT INTO user (name_user, surname_user, email_user, password_user, user_role)
+            VALUES ('Test', 'Default', 'test.default@example.com', 'pass123', 'ADMIN')
+        """)
+        db_connection.commit()
+        cursor.execute("""
+            SELECT user_role FROM user
+            WHERE email_user = 'test.default@example.com'
+        """)
+        result = cursor.fetchone()
+        assert result[0] == 'ADMIN', "user_role n'est pas 'ADMIN'"
+        cleanup_user(db_connection, 'test.default@example.com')
+
+    def test_create_new_user_employee(self, db_connection):
+        """Teste la création d'un nouvel utilisateur avec  'EMPLOYEE'"""
+        cursor = db_connection.cursor()
+        cursor.execute("""
+            INSERT INTO user (name_user, surname_user, email_user, password_user, user_role)
+            VALUES ('Test', 'Default', 'test.default@example.com', 'pass123', 'EMPLOYEE')
+        """)
+        db_connection.commit()
+        cursor.execute("""
+            SELECT user_role FROM user
+            WHERE email_user = 'test.default@example.com'
+        """)
+        result = cursor.fetchone()
+        assert result[0] == 'EMPLOYEE', "user_role n'est pas 'EMPLOYEE'"
+        cleanup_user(db_connection, 'test.default@example.com')
+
+    def test_update_user(self, db_connection):
+        """Teste la update name d'un utilisateur"""
+        cursor = db_connection.cursor()
+        cursor.execute("""
+            INSERT INTO user (name_user, surname_user, email_user, password_user, user_role)
+            VALUES ('Test', 'Default', 'test.default@example.com', 'pass123', 'EMPLOYEE')
+        """)
+        db_connection.commit()
+        cursor.execute("""
+            SELECT name_user FROM user
+            WHERE email_user = 'test.default@example.com'
+        """)
+        result = cursor.fetchone()
+        assert result[0] == 'Test', "le nom est pas Test"
+
+        cursor.execute("""
+            UPDATE user SET name_user = 'Test2'
+            WHERE email_user = 'test.default@example.com'
+        """)
+        db_connection.commit()
+        cursor.execute("""
+            SELECT name_user FROM user
+            WHERE email_user = 'test.default@example.com'
+        """)
+        result = cursor.fetchone()
+        assert result[0] == 'Test2', "le nom n'est pas Test2"
+        cleanup_user(db_connection, 'test.default@example.com')
+
+    def test_remove_user(self, db_connection):
+        """Teste la supression d'un utilisateur"""
+        cursor = db_connection.cursor()
+        cursor.execute("""
+            INSERT INTO user (name_user, surname_user, email_user, password_user, user_role)
+            VALUES ('Test', 'Default', 'test.default@example.com', 'pass123', 'EMPLOYEE')
+        """)
+        db_connection.commit()
+        cursor.execute("""
+            SELECT name_user FROM user
+            WHERE email_user = 'test.default@example.com'
+        """)
+        result = cursor.fetchone()
+        assert result[0] == 'Test', "le nom est pas Test"
+
+        cursor.execute("DELETE FROM user WHERE email_user = 'test.default@example.com'")
+        db_connection.commit()
+
+        with pytest.raises(mysql.connector.errors.DatabaseError):
+            cursor.execute("""
+                SELECT name_user FROM user
+                WHERE email_user = 'test.default@example.com'
+            """)
+            db_connection.commit()
