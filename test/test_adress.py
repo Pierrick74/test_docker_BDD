@@ -217,3 +217,66 @@ class TestAdressClientJoin:
         result = cursor.fetchone()
         assert result is not None, "Impossible de récupérer l'adresse du client"
         assert result[0] == 'Lyon', "La ville n'est pas Lyon"
+
+
+class TestLimitationOfInput:
+    """Tests sur les limites des champs de la table adress avec des valeurs extrêmes"""
+
+    def test_create_adress_with_longest_street_name(self, db_connection):
+        """Teste la création d'une adresse avec le nom de rue le plus long au monde (Pays de Galles)"""
+        cursor = db_connection.cursor()
+        longest_street = 'Llanfairpwllgwyngyllgogerychwyrndrobwllllantysiliogogogoch'
+        new_adress = ('LL61', longest_street, 'Anglesey', 'Royaume-Uni')
+        cursor.execute("""
+            INSERT INTO adress (zipp_code, street_name, city_name, country_name)
+            VALUES (%s, %s, %s, %s)
+        """, new_adress)
+        db_connection.commit()
+        cursor.execute("""
+            SELECT street_name FROM adress
+            WHERE street_name = %s
+        """, (longest_street,))
+        result = cursor.fetchone()
+        assert result is not None, "La création de l'adresse avec le nom de rue le plus long a échoué"
+        assert result[0] == longest_street, "Le nom de rue n'a pas été enregistré correctement"
+        cleanup_adress(db_connection, longest_street)
+
+    def test_create_adress_with_longest_city_name(self, db_connection):
+        """Teste la création d'une adresse avec le nom de ville le plus long au monde (Nouvelle-Zélande)"""
+        cursor = db_connection.cursor()
+        longest_city = 'Taumatawhakatangihangakoauauotamateaturipukakapikimaungahoronukupokaiwhenuakitanatahu'
+        street_name = 'Test Street NZ'
+        new_adress = ('4377', street_name, longest_city, 'Nouvelle-Zélande')
+        cursor.execute("""
+            INSERT INTO adress (zipp_code, street_name, city_name, country_name)
+            VALUES (%s, %s, %s, %s)
+        """, new_adress)
+        db_connection.commit()
+        cursor.execute("""
+            SELECT city_name FROM adress
+            WHERE street_name = %s
+        """, (street_name,))
+        result = cursor.fetchone()
+        assert result is not None, "La création de l'adresse avec le nom de ville le plus long a échoué"
+        assert result[0] == longest_city, "Le nom de ville n'a pas été enregistré correctement"
+        cleanup_adress(db_connection, street_name)
+
+    def test_create_adress_with_longest_country_name(self, db_connection):
+        """Teste la création d'une adresse avec le nom de pays le plus long au monde"""
+        cursor = db_connection.cursor()
+        longest_country = "Royaume-Uni de Grande-Bretagne et d'Irlande du Nord"
+        street_name = 'Test Street UK'
+        new_adress = ('SW1A 1AA', street_name, 'London', longest_country)
+        cursor.execute("""
+            INSERT INTO adress (zipp_code, street_name, city_name, country_name)
+            VALUES (%s, %s, %s, %s)
+        """, new_adress)
+        db_connection.commit()
+        cursor.execute("""
+            SELECT country_name FROM adress
+            WHERE street_name = %s
+        """, (street_name,))
+        result = cursor.fetchone()
+        assert result is not None, "La création de l'adresse avec le nom de pays le plus long a échoué"
+        assert result[0] == longest_country, "Le nom de pays n'a pas été enregistré correctement"
+        cleanup_adress(db_connection, street_name)

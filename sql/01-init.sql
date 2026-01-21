@@ -33,9 +33,9 @@ CREATE TABLE IF NOT EXISTS `client` (
 CREATE TABLE IF NOT EXISTS `adress` (
 	`id_adress` INTEGER NOT NULL AUTO_INCREMENT UNIQUE,
 	`zipp_code` VARCHAR(32) NOT NULL,
-	`street_name` VARCHAR(50) NOT NULL,
-	`city_name` VARCHAR(50) NOT NULL,
-	`country_name` VARCHAR(15) NOT NULL,
+	`street_name` VARCHAR(60) NOT NULL,
+	`city_name` VARCHAR(90) NOT NULL,
+	`country_name` VARCHAR(55) NOT NULL,
 	PRIMARY KEY(`id_adress`)
 );
 
