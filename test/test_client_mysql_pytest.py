@@ -1,102 +1,271 @@
 import pytest
 import mysql.connector
 import os
-from datetime import datetime
+from datetime import date
 
 
 MYSQL_CONFIG = {
-    'host': os.environ['MYSQL_HOST'],
-    'port': int(os.environ['MYSQL_PORT']),
-    'user': os.environ['MYSQL_USER'],
-    'password': os.environ['MYSQL_PASSWORD'],
-    'database': os.environ['MYSQL_DATABASE']
+    "host": os.environ["MYSQL_HOST"],
+    "port": int(os.environ["MYSQL_PORT"]),
+    "user": os.environ["MYSQL_USER"],
+    "password": os.environ["MYSQL_PASSWORD"],
+    "database": os.environ["MYSQL_DATABASE"],
 }
+
 
 @pytest.fixture
 def db_connection():
-    """Création et fermeture de la connexion à la base de données"""
     conn = mysql.connector.connect(**MYSQL_CONFIG)
     yield conn
+    conn.rollback()
     conn.close()
 
 
-def test_mysql_connection(db_connection):
-    """Test de connexion à MySQL"""
-    assert db_connection.is_connected()
+
+class TestClientTableStructure:
+    """Tests sur la structure de la table client"""
+
+    def test_client_table_exists(self, db_connection):
+        cursor = db_connection.cursor()
+        cursor.execute("SHOW TABLES LIKE 'client'")
+        assert cursor.fetchone() is not None
+
+    def test_id_user_is_required(self, db_connection):
+        cursor = db_connection.cursor()
+        with pytest.raises(mysql.connector.Error):
+            cursor.execute("""
+                INSERT INTO client (
+                    gender_client, birthday_client, id_personal_adress,
+                    nb_booking, gdpr_consent_date, data_retention_limit,
+                    is_anonymized, revew_is_published
+                )
+                VALUES ('F', '1990-01-01', 1, 0, CURDATE(), CURDATE(), 0, 1)
+            """)
+            db_connection.commit()
+
+    def test_id_personal_adress_is_required(self, db_connection):
+        cursor = db_connection.cursor()
+        with pytest.raises(mysql.connector.Error):
+            cursor.execute("""
+                INSERT INTO client (
+                    id_user, gender_client, birthday_client,
+                    nb_booking, gdpr_consent_date, data_retention_limit,
+                    is_anonymized, revew_is_published
+                )
+                VALUES (1, 'F', '1990-01-01', 0, CURDATE(), CURDATE(), 0, 1)
+            """)
+            db_connection.commit()
+
+    def test_gender_client_enum(self, db_connection):
+        cursor = db_connection.cursor()
+        with pytest.raises(mysql.connector.Error):
+            cursor.execute("""
+                INSERT INTO client (
+                    id_user, gender_client, birthday_client,
+                    id_personal_adress, nb_booking,
+                    gdpr_consent_date, data_retention_limit,
+                    is_anonymized, revew_is_published
+                )
+                VALUES (1, 'X', '1990-01-01', 1, 0, CURDATE(), CURDATE(), 0, 1)
+            """)
+            db_connection.commit()
+
+    def test_review_note_range(self, db_connection):
+        cursor = db_connection.cursor()
+        with pytest.raises(mysql.connector.Error):
+            cursor.execute("""
+                INSERT INTO client (
+                    id_user, gender_client, birthday_client,
+                    id_personal_adress, review_note, nb_booking,
+                    gdpr_consent_date, data_retention_limit,
+                    is_anonymized, revew_is_published
+                )
+                VALUES (1, 'F', '1990-01-01', 1, 6, 0, CURDATE(), CURDATE(), 0, 1)
+            """)
+            db_connection.commit()
 
 
-def test_client_table_exists(db_connection):
-    """Vérifie que la table 'client' existe"""
-    cursor = db_connection.cursor()
-    cursor.execute("SHOW TABLES LIKE 'client'")
-    assert cursor.fetchone() is not None, "La table 'client' n'existe pas"
+
+class TestClientData:
+    """Tests sur les données et relations"""
+
+    def test_client_user_fk(self, db_connection):
+        cursor = db_connection.cursor()
+
+        cursor.execute("""
+            INSERT INTO user (name_user, surname_user, email_user, password_user, user_role)
+            VALUES ('Test', 'Client', 'client_fk@test.com', 'password', 'CLIENT')
+        """)
+        user_id = cursor.lastrowid
+
+        cursor.execute("""
+            INSERT INTO client (
+                id_user, gender_client, birthday_client,
+                id_personal_adress, nb_booking,
+                gdpr_consent_date, data_retention_limit,
+                is_anonymized, revew_is_published
+            )
+            VALUES (%s, 'F', '1995-01-01', 1, 0, CURDATE(), CURDATE(), 0, 1)
+        """, (user_id,))
+        db_connection.commit()
+
+        cursor.execute("""
+            SELECT c.id_client
+            FROM client c
+            JOIN user u ON u.id_user = c.id_user
+            WHERE u.id_user = %s
+        """, (user_id,))
+
+        assert cursor.fetchone() is not None
 
 
-def test_client_mandatory_fields_not_null(db_connection):
-    """Vérifie que les champs obligatoires ne sont pas nuls"""
-    cursor = db_connection.cursor()
-    cursor.execute("""
-        SELECT id_client, id_user, id_personal_adress, nb_booking, gdpr_consent_date, data_retention_limit, is_anonymized, revew_is_published
-        FROM client
-    """)
-    rows = cursor.fetchall()
-    for row in rows:
-        id_client, id_user, id_personal_adress, nb_booking, gdpr_consent_date, data_retention_limit, is_anonymized, revew_is_published = row
-        assert id_user is not None, f"id_user est nul pour le client {id_client}"
-        assert id_personal_adress is not None, f"id_personal_adress est nul pour le client {id_client}"
-        assert nb_booking is not None, f"nb_booking est nul pour le client {id_client}"
-        assert gdpr_consent_date is not None, f"gdpr_consent_date est nul pour le client {id_client}"
-        assert data_retention_limit is not None, f"data_retention_limit est nul pour le client {id_client}"
-        assert is_anonymized in (0,1), f"is_anonymized invalide pour le client {id_client}"
-        assert revew_is_published in (0,1), f"revew_is_published invalide pour le client {id_client}"
 
 
-def test_client_enum_and_gender(db_connection):
-    """Vérifie que le champ gender_client contient une valeur valide"""
-    valid_genders = ('M', 'F', 'OTHER', None)  # None si le champ peut être NULL
-    cursor = db_connection.cursor()
-    cursor.execute("SELECT id_client, gender_client FROM client")
-    rows = cursor.fetchall()
-    for id_client, gender in rows:
-        assert gender in valid_genders, f"gender_client invalide pour le client {id_client}: {gender}"
+class TestClientCRUD:
+    """Tests sur la création dynamique et logique métier"""
+
+    def test_create_new_client(self, db_connection):
+        cursor = db_connection.cursor()
+
+        cursor.execute("""
+            INSERT INTO user (name_user, surname_user, email_user, password_user, user_role)
+            VALUES ('Alice', 'Test', 'alice@test.com', 'password', 'CLIENT')
+        """)
+        user_id = cursor.lastrowid
+
+        cursor.execute("""
+            INSERT INTO client (
+                id_user, gender_client, birthday_client,
+                id_personal_adress, phone_number,
+                nb_booking, gdpr_consent_date,
+                data_retention_limit, is_anonymized,
+                revew_is_published
+            )
+            VALUES (%s, 'F', '2000-01-01', 1, 612345678,
+                    0, CURDATE(), CURDATE(), 0, 1)
+        """, (user_id,))
+        db_connection.commit()
+
+        cursor.execute("""
+            SELECT id_client FROM client
+            WHERE id_user = %s AND phone_number = 612345678
+        """, (user_id,))
+
+        assert cursor.fetchone() is not None
 
 
-def test_client_review_note(db_connection):
-    """Vérifie que review_note est compris entre 1 et 5 ou est NULL"""
-    cursor = db_connection.cursor()
-    cursor.execute("SELECT id_client, review_note FROM client")
-    rows = cursor.fetchall()
-    for id_client, note in rows:
-        if note is not None:
-            assert 1 <= note <= 5, f"review_note invalide pour le client {id_client}: {note}"
+    def test_create_client_gender_other(self, db_connection):
+        cursor = db_connection.cursor()
+        cursor.execute("""
+            INSERT INTO user (name_user, surname_user, email_user, password_user, user_role)
+            VALUES ('Bob', 'Test', 'bob@test.com', 'password', 'CLIENT')
+        """)
+        user_id = cursor.lastrowid
+
+        cursor.execute("""
+            INSERT INTO client (
+                id_user, gender_client, birthday_client,
+                id_personal_adress, nb_booking,
+                gdpr_consent_date, data_retention_limit,
+                is_anonymized, revew_is_published
+            )
+            VALUES (%s, 'OTHER', '1990-06-06', 1, 0, CURDATE(), CURDATE(), 0, 1)
+        """, (user_id,))
+        db_connection.commit()
+
+        cursor.execute("""
+            SELECT gender_client FROM client WHERE id_user = %s
+        """, (user_id,))
+        gender = cursor.fetchone()[0]
+        assert gender == 'OTHER'
 
 
-def test_client_date_formats(db_connection):
-    """Vérifie que toutes les dates sont au format YYYY-MM-DD"""
-    cursor = db_connection.cursor()
-    cursor.execute("""
-        SELECT id_client, birthday_client, gdpr_consent_date, data_retention_limit, review_created_at
-        FROM client
-    """)
-    rows = cursor.fetchall()
-    for id_client, birthday, gdpr, retention, review_created in rows:
-        for date_val, name in [(birthday,'birthday_client'), (gdpr,'gdpr_consent_date'), 
-                               (retention,'data_retention_limit'), (review_created,'review_created_at')]:
-            if date_val is not None:
-                try:
-                    datetime.strptime(str(date_val), "%Y-%m-%d")
-                except ValueError:
-                    assert False, f"Format de date invalide pour le client {id_client} dans {name}: {date_val}"
+    def test_client_user_fk_fails(self, db_connection):
+        cursor = db_connection.cursor()
+        with pytest.raises(mysql.connector.Error):
+            cursor.execute("""
+                INSERT INTO client (
+                    id_user, id_personal_adress, nb_booking,
+                    gdpr_consent_date, data_retention_limit,
+                    is_anonymized, revew_is_published
+                )
+                VALUES (99999, 1, 0, CURDATE(), CURDATE(), 0, 1)
+            """)
+            db_connection.commit()
 
 
-def test_specific_client_exists(db_connection):
-    """Vérifie qu'un client est associé à l'utilisateur Clara Lefevre"""
-    cursor = db_connection.cursor()
-    cursor.execute("""
-        SELECT c.id_client
-        FROM client c
-        JOIN user u ON c.id_user = u.id_user
-        WHERE u.name_user = 'Clara' AND u.surname_user = 'Lefevre'
-    """)
-    result = cursor.fetchone()
-    assert result is not None, "Le client associé à Clara Lefevre n'existe pas"
+
+    def test_update_client(self, db_connection):
+        cursor = db_connection.cursor()
+        # Créer client temporaire
+        cursor.execute("""
+            INSERT INTO user (name_user, surname_user, email_user, password_user, user_role)
+            VALUES ('Update', 'Client', 'update@test.com', 'password', 'CLIENT')
+        """)
+        user_id = cursor.lastrowid
+        cursor.execute("""
+            INSERT INTO client (id_user, gender_client, birthday_client, id_personal_adress,
+                                nb_booking, gdpr_consent_date, data_retention_limit,
+                                is_anonymized, revew_is_published)
+            VALUES (%s, 'F', '1999-01-01', 1, 0, CURDATE(), CURDATE(), 0, 1)
+        """, (user_id,))
+        db_connection.commit()
+
+        # Update nb_booking
+        cursor.execute("""
+            UPDATE client SET nb_booking = 5 WHERE id_user = %s
+        """, (user_id,))
+        db_connection.commit()
+
+        cursor.execute("""
+            SELECT nb_booking FROM client WHERE id_user = %s
+        """, (user_id,))
+        assert cursor.fetchone()[0] == 5
+
+
+    def test_delete_client(self, db_connection):
+        cursor = db_connection.cursor()
+        cursor.execute("""
+            INSERT INTO user (name_user, surname_user, email_user, password_user, user_role)
+            VALUES ('Delete', 'Client', 'delete@test.com', 'password', 'CLIENT')
+        """)
+        user_id = cursor.lastrowid
+        cursor.execute("""
+            INSERT INTO client (id_user, gender_client, birthday_client, id_personal_adress,
+                                nb_booking, gdpr_consent_date, data_retention_limit,
+                                is_anonymized, revew_is_published)
+            VALUES (%s, 'F', '1998-01-01', 1, 0, CURDATE(), CURDATE(), 0, 1)
+        """, (user_id,))
+        db_connection.commit()
+
+        cursor.execute("""
+            DELETE FROM client WHERE id_user = %s
+        """, (user_id,))
+        db_connection.commit()
+
+        cursor.execute("""
+            SELECT id_client FROM client WHERE id_user = %s
+        """, (user_id,))
+        assert cursor.fetchone() is None
+
+
+
+class TestUserCreationDefaults:
+    """Tests sur les valeurs par défaut lors de la création"""
+
+    def test_user_default_role_is_admin(self, db_connection):
+        cursor = db_connection.cursor()
+
+        cursor.execute("""
+            INSERT INTO user (name_user, surname_user, email_user, password_user)
+            VALUES ('Default', 'Role', 'default_role@test.com', 'password')
+        """)
+        db_connection.commit()
+
+        cursor.execute("""
+            SELECT user_role FROM user
+            WHERE email_user = 'default_role@test.com'
+        """)
+        role = cursor.fetchone()[0]
+
+        assert role == "ADMIN"
