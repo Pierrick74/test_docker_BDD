@@ -23,6 +23,17 @@ def cleanup_user(db_connection, email):
     cursor.execute("DELETE FROM user WHERE email_user = %s", (email,))
     db_connection.commit()
 
+"""
+Tests de la table user:
+- Existence de table:    1
+- Contraintes NOT NULL:  4
+- Valeur DEFAULT:        1
+- Contrainte UNIQUE:     1
+- Données de test:       2
+- CRUD complet:          7
+- Jointure:              1
+"""
+
 class TestUserTableStructure:
     """Tests sur la structure de la table user"""
 
@@ -223,26 +234,58 @@ class TestUserCRUD:
         cleanup_user(db_connection, 'test.default@example.com')
 
     def test_remove_user(self, db_connection):
-        """Teste la supression d'un utilisateur"""
+        """Teste la suppression d'un utilisateur"""
         cursor = db_connection.cursor()
         cursor.execute("""
             INSERT INTO user (name_user, surname_user, email_user, password_user, user_role)
             VALUES ('Test', 'Default', 'test.default@example.com', 'pass123', 'EMPLOYEE')
         """)
         db_connection.commit()
+    
+        cursor.execute("DELETE FROM user WHERE email_user = 'test.default@example.com'")
+        db_connection.commit()
+    
         cursor.execute("""
             SELECT name_user FROM user
             WHERE email_user = 'test.default@example.com'
         """)
         result = cursor.fetchone()
-        assert result[0] == 'Test', "le nom est pas Test"
+        assert result is None, "L'utilisateur n'a pas été supprimé"
 
-        cursor.execute("DELETE FROM user WHERE email_user = 'test.default@example.com'")
-        db_connection.commit()
-
+    def test_create_user_fail_with_unknown_enum(self, db_connection):
+        """Vérifie que l'on peut pas cree un user avec un role inconnu"""
+        cursor = db_connection.cursor()
         with pytest.raises(mysql.connector.errors.DatabaseError):
             cursor.execute("""
-                SELECT name_user FROM user
-                WHERE email_user = 'test.default@example.com'
+                INSERT INTO user (name_user, surname_user, password_user, user_role )
+                VALUES ('Jean', 'Martin', 'pass123', 'SUPERADMIN')
             """)
             db_connection.commit()
+        db_connection.rollback()
+
+    def test_read_user(self, db_connection):
+        """Teste la lecture d'un user utilisateur"""
+        cursor = db_connection.cursor()
+        cursor.execute("""
+            SELECT name_user
+            FROM user
+            WHERE id_user = 1
+        """)
+        result = cursor.fetchone()
+        assert result[0] == 'Alice', "impossible de lire"
+
+
+class TestUserClientJoin:
+    """Tests sur les jointures entre user et client"""
+
+    def test_get_user_birthday(self, db_connection):
+        """Récupère la date d'anniversaire d'un utilisateur via la table client"""
+        cursor = db_connection.cursor()
+        cursor.execute("""
+            SELECT c.birthday_client
+            FROM user u
+            JOIN client c ON u.id_user = c.id_user
+            WHERE u.id_user = 3
+        """)
+        result = cursor.fetchone()
+        assert result is not None, "Impossible de récupérer la date d'anniversaire"
