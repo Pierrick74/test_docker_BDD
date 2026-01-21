@@ -30,6 +30,7 @@ Tests de la table adress:
 - Données de test:       2
 - CRUD complet:          5
 - Jointure:              2
+- Longueur max:          3
 """
 
 class TestAdressTableStructure:
