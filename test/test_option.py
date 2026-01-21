@@ -49,6 +49,27 @@ class TestOptionTableStructure:
             """)
             db_connection.commit()
         db_connection.rollback()
+    
+    def test_default_price_mode(self, db_connection):
+        """Vérifie le default mode de price_mode"""
+        cursor = db_connection.cursor()
+        cursor.execute("""
+            INSERT INTO `option` (price_option, name_option)
+            VALUES (100, 'test')
+            """)
+        db_connection.commit()
+        last_id = cursor.lastrowid
+
+        cursor.execute("""
+            SELECT price_mode
+            FROM `option`
+            WHERE id_option = %s
+        """, (last_id,))
+        result = cursor.fetchone()
+        print(result[0])
+        assert result[0] == 'ONE_TIME'
+
+        
 
 class TestOptionData:
     """Tests sur les données de la table option"""
