@@ -2,6 +2,7 @@ services:
   mysql:
     image: mysql:8.0
     container_name: artichaut-mysql
+    command: --bind-address=0.0.0.0
 
     environment:
       MYSQL_ROOT_PASSWORD: root
@@ -17,11 +18,11 @@ services:
       - ./sql:/docker-entrypoint-initdb.d
 
     healthcheck:
-      test: ["CMD", "mysql", "-h", "localhost", "-u", "root", "-proot", "-e", "SELECT 1"]
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-u", "root", "-proot"]
       interval: 5s
       timeout: 5s
-      retries: 20
-      start_period: 30s
+      retries: 30
+      start_period: 60s
 
     restart: unless-stopped
 
