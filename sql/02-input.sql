@@ -20,13 +20,10 @@ INSERT INTO `adress` (`zipp_code`, `street_name`, `city_name`, `country_name`) V
 ('31000', 'Rue Saint-Rome', 'Toulouse', 'France'),
 ('44000', 'Rue de la Bourse', 'Nantes', 'France');
 
--- 3. TABLE `client`
+-- 3. TABLE `client` (1 client = 1 user, uniquement les users avec role CLIENT)
 INSERT INTO `client` (`id_user`, `gender_client`, `birthday_client`, `id_personal_adress`, `id_professional_adress`, `phone_number`, `review_title`, `review_text`, `review_note`, `nb_booking`, `gdpr_consent_date`, `data_retention_limit`, `is_anonymized`, `review_created_at`, `revew_is_published`) VALUES
-(3, 'F', '1990-05-12', 1, 2, '0612345678', 'Super séjour', 'Très bon hôtel', 5, 3, '2023-01-01', '2024-01-01', 0, '2023-02-01', 1),
-(3, 'F', '1985-09-30', 2, 3, '0623456789', 'Bien', 'Confortable', 4, 2, '2023-03-01', '2024-03-01', 0, '2023-04-01', 1),
-(5, 'M', '1975-02-20', 3, NULL, '0634567890', 'Correct', 'Rien à dire', 3, 1, '2023-05-01', '2024-05-01', 0, '2023-06-01', 1),
-(5, 'M', '1980-07-15', 4, 5, '0645678901', 'Excellent', 'Service top', 5, 4, '2023-07-01', '2024-07-01', 0, '2023-08-01', 1),
-(3, 'F', '1995-12-10', 5, NULL, '0656789012', 'Moyen', 'Pas mal', 3, 2, '2023-09-01', '2024-09-01', 0, '2023-10-01', 1);
+(3, 'F', '1985-09-30', 1, 2, 612345678, 'Super séjour', 'Très bon hôtel', 5, 3, '2023-01-01', '2024-01-01', 0, '2023-02-01', 1),
+(4, 'M', '1975-02-20', 3, NULL, 634567890, 'Correct', 'Rien à dire', 3, 1, '2023-05-01', '2024-05-01', 0, '2023-06-01', 1);
 
 -- 4. TABLE `room_type`
 INSERT INTO `room_type` (`price_room`, `capacity_room`, `size_room`, `type_name`) VALUES
@@ -37,7 +34,7 @@ INSERT INTO `room_type` (`price_room`, `capacity_room`, `size_room`, `type_name`
 (120, 2, 25, 'Double');
 
 -- 5. TABLE `room`
-INSERT INTO `room` (`number_room`, `id_type`, `is_available`) VALUES
+INSERT INTO `room` (`room_number`, `id_type`, `is_available`) VALUES
 (101, 1, 1),
 (102, 2, 1),
 (103, 3, 0),
@@ -68,13 +65,13 @@ INSERT INTO `promocode` (`name_promocode`, `reduction`, `start_date`, `end_date`
 ('AUTUMN23', 20.0, '2023-09-01', '2023-11-30'),
 ('NEWYEAR24', 25.0, '2023-12-31', '2024-01-31');
 
--- 9. TABLE `booking`
-INSERT INTO `booking` (`id_client`, `id_room`, `begin_date`, `end_date`, `number_of_persons`, `booking_price`, `is_payed`, `is_pro`, `id_promocode`, `payment_status`, `payment_token`) VALUES
+-- 9. TABLE `booking` (id_client 1=Clara, 2=David)
+INSERT INTO `booking` (`id_client`, `id_room`, `begin_date`, `end_date`, `person_count`, `booking_price`, `is_payed`, `is_pro`, `id_promocode`, `payment_status`, `payment_token`) VALUES
 (1, 1, '2024-01-10', '2024-01-15', 2, 500, 1, 0, 1, 'CAPTURED', 'TOKEN123'),
 (2, 2, '2024-02-05', '2024-02-10', 3, 750, 0, 1, 2, 'PENDING', 'TOKEN124'),
-(3, 3, '2024-03-01', '2024-03-05', 1, 200, 1, 0, 3, 'AUTHORIZED', 'TOKEN125'),
-(4, 4, '2024-04-12', '2024-04-16', 1, 150, 1, 1, 4, 'REFUNDED', 'TOKEN126'),
-(5, 5, '2024-05-20', '2024-05-25', 2, 600, 0, 0, 5, 'CANCELLED', 'TOKEN127');
+(1, 3, '2024-03-01', '2024-03-05', 1, 200, 1, 0, 3, 'AUTHORIZED', 'TOKEN125'),
+(2, 4, '2024-04-12', '2024-04-16', 1, 150, 1, 1, 4, 'REFUNDED', 'TOKEN126'),
+(1, 5, '2024-05-20', '2024-05-25', 2, 600, 0, 0, 5, 'CANCELLED', 'TOKEN127');
 
 -- 10. TABLE `option_booking`
 INSERT INTO `option_booking` (`id_booking`, `id_option`, `option_quantity`) VALUES
