@@ -1,0 +1,44 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: artichaut-mysql
+
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: artichaut
+      MYSQL_USER: artichaut_user
+      MYSQL_PASSWORD: artichaut_password
+
+    ports:
+      - "3308:3306"
+
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./sql:/docker-entrypoint-initdb.d
+
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-proot"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+    restart: unless-stopped
+
+  tests:
+    build: .
+    container_name: artichaut-tests
+
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+    environment:
+      MYSQL_HOST: mysql
+      MYSQL_PORT: 3306
+      MYSQL_USER: artichaut_user
+      MYSQL_PASSWORD: artichaut_password
+      MYSQL_DATABASE: artichaut
+      MYSQL_ROOT_PASSWORD: root
+
+volumes:
+  mysql_data:

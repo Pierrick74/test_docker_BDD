@@ -1,0 +1,7 @@
+{
+    "python.testing.pytestArgs": [
+        "sql"
+    ],
+    "python.testing.unittestEnabled": false,
+    "python.testing.pytestEnabled": true
+}
