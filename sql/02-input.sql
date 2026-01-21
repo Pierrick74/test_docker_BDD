@@ -1,5 +1,6 @@
 
-
+SET NAMES utf8mb4;
+SET CHARACTER SET utf8mb4;
 
 -- INSERTS DES DONNEES (fictives) 
 
@@ -43,7 +44,7 @@ INSERT INTO `room` (`room_number`, `id_type`, `is_available`) VALUES
 
 -- 6. TABLE `option`
 INSERT INTO `option` (`price_option`, `name_option`, `price_mode`) VALUES
-(20, 'Petit déjeuner', 'PER_PERSON_PER_NIGHT'),
+(20, "Petit déjeuner", 'PER_PERSON_PER_NIGHT'),
 (50, 'Spa', 'PER_PERSON_PER_NIGHT'),
 (10, 'Parking', 'ONE_TIME'),
 (100, 'Visite guidée', 'ONE_TIME'),
