@@ -20,7 +20,6 @@ def db_connection():
     yield conn
     conn.close()
 
-
 @pytest.fixture(scope="session", autouse=True)
 def seeded_db(db_connection):
     """
@@ -30,3 +29,5 @@ def seeded_db(db_connection):
     seed_database(cursor)
     db_connection.commit()
     cursor.close()
+
+
