@@ -4,18 +4,16 @@ from datetime import timedelta
 
 fake = Faker('fr_FR')
 
-# =============================================================================
-# CONFIGURATION - Modifier ces valeurs pour changer le nombre de donnees
-# =============================================================================
-NB_USERS = 1000           # Nombre total d'utilisateurs (1 admin, 2 employees, reste clients)
-NB_ADRESSES = 1000        # Nombre d'adresses
+
+# Configuration
+NB_USERS = 100000           # Nombre total d'utilisateurs (1 admin, 2 employees, reste clients)
+NB_ADRESSES = 100000        # Nombre d'adresses
 NB_ROOM_TYPES = 50       # Nombre de types de chambre
 NB_OPTIONS = 20          # Nombre d'options
 NB_PROMOCODES = 100       # Nombre de codes promo
 NB_NEWS = 2000            # Nombre d'actualites
 NB_ROOMS = 50           # Nombre de chambres
-NB_BOOKINGS = 4000        # Nombre de reservations
-# =============================================================================
+NB_BOOKINGS = 182500        # Nombre de reservations ici 10 ans pour les 50 chambres
 
 
 def generate_adress():

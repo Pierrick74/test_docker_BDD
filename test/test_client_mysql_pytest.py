@@ -171,7 +171,7 @@ class TestClientCRUD:
                     gdpr_consent_date, data_retention_limit,
                     is_anonymized, revew_is_published
                 )
-                VALUES (99999, 1, 0, CURDATE(), CURDATE(), 0, 1)
+                VALUES (999999999, 1, 0, CURDATE(), CURDATE(), 0, 1)
             """)
             db_connection.commit()
 

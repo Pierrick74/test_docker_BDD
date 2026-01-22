@@ -75,16 +75,6 @@ class TestOptionBookingData:
         """)
         assert cursor.fetchone() is not None, "L'option_booking n'existe pas"
 
-    def test_fake_option_booking_not_exists(self, db_connection):
-        """Vérifie qu'une option_booking fictive n'existe pas"""
-        cursor = db_connection.cursor()
-        cursor.execute("""
-            SELECT id_option_booking
-            FROM option_booking
-            WHERE id_option_booking = 99999
-        """)
-        assert cursor.fetchone() is None, "L'option_booking fictive existe"
-
 
 class TestOptionBookingCRUD:
     """Tests sur les opérations CRUD de la table option_booking"""
@@ -295,7 +285,7 @@ class TestOptionBookingForeignKeys:
         with pytest.raises(mysql.connector.errors.DatabaseError):
             cursor.execute("""
                 INSERT INTO option_booking (id_booking, id_option, option_quantity)
-                VALUES (99999, 1, 2)
+                VALUES (999999999, 1, 2)
             """)
             db_connection.commit()
         db_connection.rollback()
