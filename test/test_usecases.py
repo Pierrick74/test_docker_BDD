@@ -44,7 +44,7 @@ class TestBookingCRUD:
         cursor = db_connection.cursor()
         cursor.execute("""
             INSERT INTO booking (id_client, id_room, begin_date, end_date, person_count, booking_price, is_payed, is_pro, payment_status, payment_token)
-            VALUES (3, 12, '2026-02-05', '2026-02-10', 2, 850, FALSE, FALSE, 'PENDING', 'PAY123456789')
+            VALUES (1, 1, '2026-02-05', '2026-02-10', 2, 850, FALSE, FALSE, 'PENDING', 'PAY123456789')
         """)
         db_connection.commit()
         cursor.execute("""
@@ -63,7 +63,7 @@ class TestBookingCRUD:
         # Crée une réservation temporaire
         cursor.execute("""
             INSERT INTO booking (id_client, id_room, begin_date, end_date, person_count, booking_price, is_payed, is_pro, payment_status, payment_token)
-            VALUES (3, 12, '2026-02-05', '2026-02-10', 2, 850, FALSE, FALSE, 'PENDING', 'TEMP123')
+            VALUES (1, 1, '2026-02-05', '2026-02-10', 2, 850, FALSE, FALSE, 'PENDING', 'TEMP123')
         """)
         db_connection.commit()
         cursor.execute("SELECT id_booking FROM booking WHERE payment_token = 'TEMP123'")
@@ -87,7 +87,7 @@ class TestBookingCRUD:
         cursor = db_connection.cursor()
         cursor.execute("""
             INSERT INTO booking (id_client, id_room, begin_date, end_date, person_count, booking_price, is_payed, is_pro, payment_status, payment_token)
-            VALUES (3, 12, '2026-02-05', '2026-02-10', 2, 850, FALSE, FALSE, 'PENDING', 'PAYUPD123')
+            VALUES (1, 1, '2026-02-05', '2026-02-10', 2, 850, FALSE, FALSE, 'PENDING', 'PAYUPD123')
         """)
         db_connection.commit()
         cursor.execute("SELECT id_booking FROM booking WHERE payment_token = 'PAYUPD123'")
@@ -100,7 +100,7 @@ class TestBookingCRUD:
 
         cursor.execute("SELECT is_payed, payment_status FROM booking WHERE id_booking = %s", (booking_id,))
         result = cursor.fetchone()
-        assert result[0] is True and result[1] == 'done', "Échec de la mise à jour du paiement"
+        assert result[0] == 1 and result[1] == 'done', "Échec de la mise à jour du paiement"
 
         cleanup_booking(db_connection, booking_id)
 
@@ -109,7 +109,7 @@ class TestBookingCRUD:
         cursor = db_connection.cursor()
         cursor.execute("""
             INSERT INTO booking (id_client, id_room, begin_date, end_date, person_count, booking_price, is_payed, is_pro, payment_status, payment_token)
-            VALUES (3, 12, '2026-02-05', '2026-02-10', 2, 850, FALSE, FALSE, 'PENDING', 'PRICE123')
+            VALUES (1, 1, '2026-02-05', '2026-02-10', 2, 850, FALSE, FALSE, 'PENDING', 'PRICE123')
         """)
         db_connection.commit()
         cursor.execute("SELECT id_booking FROM booking WHERE payment_token = 'PRICE123'")
@@ -133,8 +133,8 @@ class TestOptionQueries:
         cursor = db_connection.cursor()
         cursor.execute("""
             SELECT o.id_option, o.name_option, o.price_option, o.price_mode
-            FROM option o 
-            JOIN option_room_type ort ON o.id_option = ort.id_option 
+            FROM `option` o
+            JOIN option_room_type ort ON o.id_option = ort.id_option
             WHERE ort.id_type = 2
         """)
         result = cursor.fetchall()
@@ -144,8 +144,8 @@ class TestOptionQueries:
         """Teste le calcul du prix d'une option par nuit"""
         cursor = db_connection.cursor()
         cursor.execute("""
-            SELECT o.name_option, o.price_option * DATEDIFF('2026-02-10', '2026-02-05') AS prix_option 
-            FROM option o 
+            SELECT o.name_option, o.price_option * DATEDIFF('2026-02-10', '2026-02-05') AS prix_option
+            FROM `option` o
             WHERE o.id_option = 2
         """)
         result = cursor.fetchone()
