@@ -7,7 +7,7 @@ CREATE TABLE IF NOT EXISTS `user` (
 	`user_role` ENUM('ADMIN', 'EMPLOYEE', 'CLIENT') NOT NULL DEFAULT 'CLIENT',
 	PRIMARY KEY(`id_user`)
 );
-
+CREATE INDEX idx_user_name ON user(name_user);
 
 CREATE TABLE IF NOT EXISTS `client` (
 	`id_client` INTEGER NOT NULL AUTO_INCREMENT UNIQUE,
