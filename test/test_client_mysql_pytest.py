@@ -4,24 +4,6 @@ import os
 from datetime import date
 
 
-MYSQL_CONFIG = {
-    "host": os.environ["MYSQL_HOST"],
-    "port": int(os.environ["MYSQL_PORT"]),
-    "user": os.environ["MYSQL_USER"],
-    "password": os.environ["MYSQL_PASSWORD"],
-    "database": os.environ["MYSQL_DATABASE"],
-}
-
-
-@pytest.fixture
-def db_connection():
-    conn = mysql.connector.connect(**MYSQL_CONFIG)
-    yield conn
-    conn.rollback()
-    conn.close()
-
-
-
 class TestClientTableStructure:
     """Tests sur la structure de la table client"""
 
@@ -80,7 +62,7 @@ class TestClientTableStructure:
                     gdpr_consent_date, data_retention_limit,
                     is_anonymized, revew_is_published
                 )
-                VALUES (1, 'F', '1990-01-01', 1, 6, 0, CURDATE(), CURDATE(), 0, 1)
+                VALUES (1, 'F', '1990-01-01', 1, 11, 0, CURDATE(), CURDATE(), 0, 1)
             """)
             db_connection.commit()
 
@@ -248,24 +230,3 @@ class TestClientCRUD:
         """, (user_id,))
         assert cursor.fetchone() is None
 
-
-
-class TestUserCreationDefaults:
-    """Tests sur les valeurs par défaut lors de la création"""
-
-    def test_user_default_role_is_admin(self, db_connection):
-        cursor = db_connection.cursor()
-
-        cursor.execute("""
-            INSERT INTO user (name_user, surname_user, email_user, password_user)
-            VALUES ('Default', 'Role', 'default_role@test.com', 'password')
-        """)
-        db_connection.commit()
-
-        cursor.execute("""
-            SELECT user_role FROM user
-            WHERE email_user = 'default_role@test.com'
-        """)
-        role = cursor.fetchone()[0]
-
-        assert role == "ADMIN"

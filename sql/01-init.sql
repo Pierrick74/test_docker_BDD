@@ -154,3 +154,6 @@ ADD FOREIGN KEY(`id_type`) REFERENCES `room_type`(`id_type`);
 
 ALTER TABLE `option_room_type`
 ADD FOREIGN KEY(`id_option`) REFERENCES `option`(`id_option`);
+
+ALTER TABLE `client`
+ADD CONSTRAINT check_review_note CHECK (review_note IS NULL OR review_note BETWEEN 1 AND 10);
