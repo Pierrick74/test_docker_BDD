@@ -92,7 +92,6 @@ CREATE TABLE IF NOT EXISTS `booking` (
 	PRIMARY KEY(`id_booking`)
 );
 
-
 CREATE TABLE IF NOT EXISTS `option_booking` (
 	`id_option_booking` INTEGER NOT NULL AUTO_INCREMENT UNIQUE,
 	`id_booking` INTEGER NOT NULL,
