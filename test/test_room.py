@@ -199,3 +199,65 @@ class TestRoomRoomTypeJoin:
         """)
         result = cursor.fetchone()
         assert result is not None, "Impossible de récupérer le type de la chambre"
+
+
+class TestRoomAdditional:
+    """Tests complémentaires"""
+
+    def test_read_room_by_id(self, db_connection):
+        cursor = db_connection.cursor()
+        cursor.execute("SELECT room_number FROM room WHERE id_room = 1")
+        result = cursor.fetchone()
+        assert result[0] == 101
+
+    def test_is_available_boolean(self, db_connection):
+        cursor = db_connection.cursor()
+        cursor.execute("SELECT DISTINCT is_available FROM room")
+        values = cursor.fetchall()
+        for v in values:
+            assert v[0] in (0, 1)
+
+    def test_multiple_rooms_same_type(self, db_connection):
+        cursor = db_connection.cursor()
+        cursor.execute("""
+            INSERT INTO room (room_number, id_type, is_available)
+            VALUES (910, 1, 1), (911, 1, 0)
+        """)
+        db_connection.commit()
+
+        cursor.execute("""
+            SELECT COUNT(*) FROM room WHERE id_type = 1
+        """)
+        result = cursor.fetchone()
+        assert result[0] >= 2
+
+        cleanup_room(db_connection, 910)
+        cleanup_room(db_connection, 911)
+
+    def test_room_booking_join(self, db_connection):
+        cursor = db_connection.cursor()
+        cursor.execute("""
+            SELECT b.id_booking
+            FROM room r
+            JOIN booking b ON r.id_room = b.id_room
+            WHERE r.room_number = 101
+        """)
+        assert cursor.fetchone() is not None
+
+    def test_room_room_type_join(self, db_connection):
+        cursor = db_connection.cursor()
+        cursor.execute("""
+            SELECT rt.type_name
+            FROM room r
+            JOIN room_type rt ON r.id_type = rt.id_type
+            WHERE r.room_number = 102
+        """)
+        result = cursor.fetchone()
+        assert result[0] == 'Deluxe'
+
+    def test_delete_room_used_in_booking_fails(self, db_connection):
+        cursor = db_connection.cursor()
+        with pytest.raises(mysql.connector.errors.DatabaseError):
+            cursor.execute("DELETE FROM room WHERE id_room = 1")
+            db_connection.commit()
+        db_connection.rollback()
