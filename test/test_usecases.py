@@ -94,13 +94,13 @@ class TestBookingCRUD:
         booking_id = cursor.fetchone()[0]
 
         cursor.execute("""
-            UPDATE booking SET payment_status = 'done', is_payed = TRUE WHERE id_booking = %s
+            UPDATE booking SET payment_status = 'CAPTURED', is_payed = TRUE WHERE id_booking = %s
         """, (booking_id,))
         db_connection.commit()
 
         cursor.execute("SELECT is_payed, payment_status FROM booking WHERE id_booking = %s", (booking_id,))
         result = cursor.fetchone()
-        assert result[0] == 1 and result[1] == 'done', "Échec de la mise à jour du paiement"
+        assert result[0] == 1 and result[1] == 'CAPTURED', "Échec de la mise à jour du paiement"
 
         cleanup_booking(db_connection, booking_id)
 
