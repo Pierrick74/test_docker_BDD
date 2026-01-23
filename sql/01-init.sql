@@ -8,6 +8,8 @@ CREATE TABLE IF NOT EXISTS `user` (
 	PRIMARY KEY(`id_user`)
 );
 CREATE INDEX idx_user_name ON user(name_user);
+CREATE INDEX idx_surname_user ON user(surname_user);
+CREATE INDEX idx_email_user ON user(email_user);
 
 CREATE TABLE IF NOT EXISTS `client` (
 	`id_client` INTEGER NOT NULL AUTO_INCREMENT UNIQUE,
@@ -29,6 +31,11 @@ CREATE TABLE IF NOT EXISTS `client` (
 	PRIMARY KEY(`id_client`)
 );
 
+CREATE INDEX idx_birthday_client ON client(birthday_client);
+CREATE INDEX idx_phone_number ON client(phone_number);
+CREATE INDEX idx_nb_booking ON client(nb_booking);
+CREATE INDEX idx_data_retention_limit ON client(data_retention_limit);
+
 
 CREATE TABLE IF NOT EXISTS `adress` (
 	`id_adress` INTEGER NOT NULL AUTO_INCREMENT UNIQUE,
@@ -39,6 +46,8 @@ CREATE TABLE IF NOT EXISTS `adress` (
 	PRIMARY KEY(`id_adress`)
 );
 
+CREATE INDEX idx_country_name ON adress(country_name);
+
 
 CREATE TABLE IF NOT EXISTS `room` (
 	`id_room` INTEGER NOT NULL AUTO_INCREMENT UNIQUE,
@@ -47,6 +56,9 @@ CREATE TABLE IF NOT EXISTS `room` (
 	`is_available` BOOLEAN NOT NULL,
 	PRIMARY KEY(`id_room`)
 );
+
+CREATE INDEX idx_room_number ON room(room_number);
+CREATE INDEX idx_id_type ON room(id_type);
 
 
 CREATE TABLE IF NOT EXISTS `room_type` (
@@ -58,6 +70,8 @@ CREATE TABLE IF NOT EXISTS `room_type` (
 	PRIMARY KEY(`id_type`)
 );
 
+CREATE INDEX idx_capacity_room ON room_type(capacity_room);
+
 
 CREATE TABLE IF NOT EXISTS `option` (
 	`id_option` INTEGER NOT NULL AUTO_INCREMENT UNIQUE,
@@ -66,6 +80,8 @@ CREATE TABLE IF NOT EXISTS `option` (
 	`price_mode` ENUM('PER_NIGHT', 'PER_PERSON_PER_NIGHT', 'ONE_TIME', 'PER_WEEK') NOT NULL DEFAULT 'ONE_TIME',
 	PRIMARY KEY(`id_option`)
 );
+
+CREATE INDEX idx_name_option ON `option`(name_option);
 
 
 CREATE TABLE IF NOT EXISTS `option_room_type` (
@@ -92,6 +108,11 @@ CREATE TABLE IF NOT EXISTS `booking` (
 	PRIMARY KEY(`id_booking`)
 );
 
+CREATE INDEX idx_begin_date ON booking(begin_date);
+CREATE INDEX idx_end_date ON booking(end_date);
+CREATE INDEX idx_booking_price ON booking(booking_price);
+CREATE INDEX idx_payment_status ON booking(payment_status);
+
 CREATE TABLE IF NOT EXISTS `option_booking` (
 	`id_option_booking` INTEGER NOT NULL AUTO_INCREMENT UNIQUE,
 	`id_booking` INTEGER NOT NULL,
@@ -110,6 +131,10 @@ CREATE TABLE IF NOT EXISTS `promocode` (
 	PRIMARY KEY(`id_pomocode`)
 );
 
+CREATE INDEX idx_name_promocode ON promocode(name_promocode);
+CREATE INDEX idx_start_date ON promocode(start_date);
+CREATE INDEX idx_end_date_promocode ON promocode(end_date);
+
 
 CREATE TABLE IF NOT EXISTS `news` (
 	`id_news` INTEGER NOT NULL AUTO_INCREMENT UNIQUE,
@@ -119,6 +144,8 @@ CREATE TABLE IF NOT EXISTS `news` (
 	`is_published` BOOLEAN NOT NULL,
 	PRIMARY KEY(`id_news`)
 );
+
+CREATE INDEX idx_publication_date ON news(publication_date);
 
 
 ALTER TABLE `client`
