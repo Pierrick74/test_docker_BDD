@@ -151,6 +151,9 @@ class TestRoomCRUD:
     def test_delete_room(self, db_connection):
         """Teste la suppression d'une chambre"""
         cursor = db_connection.cursor()
+        # Nettoyer d'abord toute chambre 997 existante (avec ses bookings)
+        cleanup_room(db_connection, 997)
+
         cursor.execute("""
             INSERT INTO room (room_number, id_type, is_available)
             VALUES (997, 1, 1)
