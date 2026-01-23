@@ -1,0 +1,7 @@
+# Rapports de tests
+reports/*.html
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/

@@ -32,6 +32,9 @@ services:
     container_name: artichaut-tests
     command: pytest -s
 
+    volumes:
+      - ./reports:/app/reports
+
     depends_on:
       mysql:
         condition: service_healthy

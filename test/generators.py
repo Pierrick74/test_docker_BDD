@@ -9,7 +9,7 @@ fake = Faker('fr_FR')
 NB_USERS = 100000           # Nombre total d'utilisateurs (1 admin, 2 employees, reste clients)
 NB_ADRESSES = 100000        # Nombre d'adresses
 NB_ROOM_TYPES = 50       # Nombre de types de chambre
-NB_OPTIONS = 20          # Nombre d'options
+NB_SERVICES = 20          # Nombre de services
 NB_PROMOCODES = 100       # Nombre de codes promo
 NB_NEWS = 2000            # Nombre d'actualites
 NB_ROOMS = 50           # Nombre de chambres
@@ -45,8 +45,8 @@ def generate_room_type():
     }
 
 
-def generate_option():
-    options = [
+def generate_service():
+    services = [
         ('Petit-dejeuner', 'PER_PERSON_PER_NIGHT'),
         ('Parking', 'PER_NIGHT'),
         ('Spa', 'ONE_TIME'),
@@ -56,10 +56,10 @@ def generate_option():
         ('Navette aeroport', 'ONE_TIME'),
         ('Menage quotidien', 'PER_WEEK')
     ]
-    name, mode = choice(options)
+    name, mode = choice(services)
     return {
-        'price_option': randint(5, 100),
-        'name_option': name,
+        'price_service': randint(5, 100),
+        'name_service': name,
         'price_mode': mode
     }
 
@@ -134,18 +134,18 @@ def generate_booking(id_client, id_room, id_promocode=None):
     }
 
 
-def generate_option_booking(id_booking, id_option):
+def generate_service_booking(id_booking, id_service):
     return {
         'id_booking': id_booking,
-        'id_option': id_option,
-        'option_quantity': randint(1, 5)
+        'id_service': id_service,
+        'service_quantity': randint(1, 5)
     }
 
 
-def generate_option_room_type(id_type, id_option):
+def generate_service_room_type(id_type, id_service):
     return {
         'id_type': id_type,
-        'id_option': id_option
+        'id_service': id_service
     }
 
 
@@ -158,7 +158,7 @@ def seed_database(cursor):
     adress_ids = []
     user_ids = []
     room_type_ids = []
-    option_ids = []
+    service_ids = []
     promocode_ids = []
     client_ids = []
     room_ids = []
@@ -195,15 +195,15 @@ def seed_database(cursor):
         """, data)
         room_type_ids.append(cursor.lastrowid)
 
-    # 4. Options
-    print(f"Insertion de {NB_OPTIONS} options...")
-    for _ in range(NB_OPTIONS):
-        data = generate_option()
+    # 4. Services
+    print(f"Insertion de {NB_SERVICES} services...")
+    for _ in range(NB_SERVICES):
+        data = generate_service()
         cursor.execute("""
-            INSERT INTO `option` (price_option, name_option, price_mode)
-            VALUES (%(price_option)s, %(name_option)s, %(price_mode)s)
+            INSERT INTO `service` (price_service, name_service, price_mode)
+            VALUES (%(price_service)s, %(name_service)s, %(price_mode)s)
         """, data)
-        option_ids.append(cursor.lastrowid)
+        service_ids.append(cursor.lastrowid)
 
     # 5. Promocodes
     print(f"Insertion de {NB_PROMOCODES} codes promo...")
@@ -256,14 +256,14 @@ def seed_database(cursor):
         """, data)
         room_ids.append(cursor.lastrowid)
 
-    # 9. Option-Room-Type associations
-    print("Insertion des associations option-room-type...")
+    # 9. Service-Room-Type associations
+    print("Insertion des associations service-room-type...")
     for type_id in room_type_ids:
-        for option_id in option_ids[:randint(2, 5)]:
-            data = generate_option_room_type(type_id, option_id)
+        for service_id in service_ids[:randint(2, 5)]:
+            data = generate_service_room_type(type_id, service_id)
             cursor.execute("""
-                INSERT INTO option_room_type (id_type, id_option)
-                VALUES (%(id_type)s, %(id_option)s)
+                INSERT INTO service_room_type (id_type, id_service)
+                VALUES (%(id_type)s, %(id_service)s)
             """, data)
 
     # 10. Bookings
@@ -283,14 +283,14 @@ def seed_database(cursor):
         """, data)
         booking_ids.append(cursor.lastrowid)
 
-    # 11. Option-Booking associations
-    print("Insertion des associations option-booking...")
+    # 11. Service-Booking associations
+    print("Insertion des associations service-booking...")
     for booking_id in booking_ids:
-        for option_id in option_ids[:randint(0, 3)]:
-            data = generate_option_booking(booking_id, option_id)
+        for service_id in service_ids[:randint(0, 3)]:
+            data = generate_service_booking(booking_id, service_id)
             cursor.execute("""
-                INSERT INTO option_booking (id_booking, id_option, option_quantity)
-                VALUES (%(id_booking)s, %(id_option)s, %(option_quantity)s)
+                INSERT INTO service_booking (id_booking, id_service, service_quantity)
+                VALUES (%(id_booking)s, %(id_service)s, %(service_quantity)s)
             """, data)
 
     print("Generation terminee!")

@@ -5,6 +5,12 @@ import mysql.connector
 # Pour clean la bdd après les tests
 def cleanup_room(db_connection, room_number):
     cursor = db_connection.cursor()
+    # D'abord supprimer les bookings associés à la chambre
+    cursor.execute("""
+        DELETE FROM booking WHERE id_room IN (
+            SELECT id_room FROM room WHERE room_number = %s
+        )
+    """, (room_number,))
     cursor.execute("DELETE FROM room WHERE room_number = %s", (room_number,))
     db_connection.commit()
 

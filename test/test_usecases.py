@@ -5,7 +5,7 @@ from datetime import date
 # Fonctions utilitaires pour nettoyer les données après les tests
 def cleanup_booking(db_connection, booking_id):
     cursor = db_connection.cursor()
-    cursor.execute("DELETE FROM option_booking WHERE id_booking = %s", (booking_id,))
+    cursor.execute("DELETE FROM service_booking WHERE id_booking = %s", (booking_id,))
     cursor.execute("DELETE FROM booking WHERE id_booking = %s", (booking_id,))
     db_connection.commit()
 
@@ -57,8 +57,8 @@ class TestBookingCRUD:
         booking_id = result[0]
         cleanup_booking(db_connection, booking_id)
 
-    def test_option_booking_association(self, db_connection):
-        """Teste l'association d'options à une réservation"""
+    def test_service_booking_association(self, db_connection):
+        """Teste l'association de services à une réservation"""
         cursor = db_connection.cursor()
         # Crée une réservation temporaire
         cursor.execute("""
@@ -69,16 +69,16 @@ class TestBookingCRUD:
         cursor.execute("SELECT id_booking FROM booking WHERE payment_token = 'TEMP123'")
         booking_id = cursor.fetchone()[0]
 
-        # Associe des options
+        # Associe des services
         cursor.execute("""
-            INSERT INTO option_booking (id_booking, id_option, option_quantity)
+            INSERT INTO service_booking (id_booking, id_service, service_quantity)
             VALUES (%s, 2, 1), (%s, 4, 2)
         """, (booking_id, booking_id))
         db_connection.commit()
 
-        cursor.execute("SELECT COUNT(*) FROM option_booking WHERE id_booking = %s", (booking_id,))
+        cursor.execute("SELECT COUNT(*) FROM service_booking WHERE id_booking = %s", (booking_id,))
         count = cursor.fetchone()[0]
-        assert count == 2, "L'association des options a échoué"
+        assert count == 2, "L'association des services a échoué"
 
         cleanup_booking(db_connection, booking_id)
 
@@ -125,31 +125,31 @@ class TestBookingCRUD:
         cleanup_booking(db_connection, booking_id)
 
 
-class TestOptionQueries:
-    """Tests pour les options et le calcul des prix"""
+class TestServiceQueries:
+    """Tests pour les services et le calcul des prix"""
 
-    def test_display_available_options(self, db_connection):
-        """Teste l'affichage des options disponibles pour un type de chambre"""
+    def test_display_available_services(self, db_connection):
+        """Teste l'affichage des services disponibles pour un type de chambre"""
         cursor = db_connection.cursor()
         cursor.execute("""
-            SELECT o.id_option, o.name_option, o.price_option, o.price_mode
-            FROM `option` o
-            JOIN option_room_type ort ON o.id_option = ort.id_option
-            WHERE ort.id_type = 2
+            SELECT s.id_service, s.name_service, s.price_service, s.price_mode
+            FROM `service` s
+            JOIN service_room_type srt ON s.id_service = srt.id_service
+            WHERE srt.id_type = 2
         """)
         result = cursor.fetchall()
-        assert len(result) > 0, "Aucune option disponible pour le type de chambre 2"
+        assert len(result) > 0, "Aucun service disponible pour le type de chambre 2"
 
-    def test_option_price_per_night(self, db_connection):
-        """Teste le calcul du prix d'une option par nuit"""
+    def test_service_price_per_night(self, db_connection):
+        """Teste le calcul du prix d'un service par nuit"""
         cursor = db_connection.cursor()
         cursor.execute("""
-            SELECT o.name_option, o.price_option * DATEDIFF('2026-02-10', '2026-02-05') AS prix_option
-            FROM `option` o
-            WHERE o.id_option = 2
+            SELECT s.name_service, s.price_service * DATEDIFF('2026-02-10', '2026-02-05') AS prix_service
+            FROM `service` s
+            WHERE s.id_service = 2
         """)
         result = cursor.fetchone()
-        assert result is not None, "Échec du calcul du prix de l'option"
+        assert result is not None, "Échec du calcul du prix du service"
 
 
 class TestNewsCRUD:

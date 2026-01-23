@@ -42,16 +42,16 @@ INSERT INTO `room` (`room_number`, `id_type`, `is_available`) VALUES
 (104, 4, 1),
 (105, 5, 0);
 
--- 6. TABLE `option`
-INSERT INTO `option` (`price_option`, `name_option`, `price_mode`) VALUES
+-- 6. TABLE `service`
+INSERT INTO `service` (`price_service`, `name_service`, `price_mode`) VALUES
 (20, "Petit déjeuner", 'PER_PERSON_PER_NIGHT'),
 (50, 'Spa', 'PER_PERSON_PER_NIGHT'),
 (10, 'Parking', 'ONE_TIME'),
 (100, 'Visite guidée', 'ONE_TIME'),
 (200, 'Location voiture', 'PER_WEEK');
 
--- 7. TABLE `option_room_type`
-INSERT INTO `option_room_type` (`id_type`, `id_option`) VALUES
+-- 7. TABLE `service_room_type`
+INSERT INTO `service_room_type` (`id_type`, `id_service`) VALUES
 (1, 1),
 (2, 2),
 (3, 3),
@@ -74,8 +74,8 @@ INSERT INTO `booking` (`id_client`, `id_room`, `begin_date`, `end_date`, `person
 (2, 4, '2024-04-12', '2024-04-16', 1, 150, 1, 1, 4, 'REFUNDED', 'TOKEN126'),
 (1, 5, '2024-05-20', '2024-05-25', 2, 600, 0, 0, 5, 'CANCELLED', 'TOKEN127');
 
--- 10. TABLE `option_booking`
-INSERT INTO `option_booking` (`id_booking`, `id_option`, `option_quantity`) VALUES
+-- 10. TABLE `service_booking`
+INSERT INTO `service_booking` (`id_booking`, `id_service`, `service_quantity`) VALUES
 (1, 1, 2),
 (2, 2, 3),
 (3, 3, 1),

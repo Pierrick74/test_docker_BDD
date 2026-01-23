@@ -73,21 +73,21 @@ CREATE TABLE IF NOT EXISTS `room_type` (
 CREATE INDEX idx_capacity_room ON room_type(capacity_room);
 
 
-CREATE TABLE IF NOT EXISTS `option` (
-	`id_option` INTEGER NOT NULL AUTO_INCREMENT UNIQUE,
-	`price_option` INTEGER NOT NULL,
-	`name_option` VARCHAR(30) NOT NULL,
+CREATE TABLE IF NOT EXISTS `service` (
+	`id_service` INTEGER NOT NULL AUTO_INCREMENT UNIQUE,
+	`price_service` INTEGER NOT NULL,
+	`name_service` VARCHAR(30) NOT NULL,
 	`price_mode` ENUM('PER_NIGHT', 'PER_PERSON_PER_NIGHT', 'ONE_TIME', 'PER_WEEK') NOT NULL DEFAULT 'ONE_TIME',
-	PRIMARY KEY(`id_option`)
+	PRIMARY KEY(`id_service`)
 );
 
-CREATE INDEX idx_name_option ON `option`(name_option);
+CREATE INDEX idx_name_service ON `service`(name_service);
 
 
-CREATE TABLE IF NOT EXISTS `option_room_type` (
+CREATE TABLE IF NOT EXISTS `service_room_type` (
 	`id` INTEGER NOT NULL AUTO_INCREMENT UNIQUE,
 	`id_type` INTEGER NOT NULL,
-	`id_option` INTEGER NOT NULL,
+	`id_service` INTEGER NOT NULL,
 	PRIMARY KEY(`id`)
 );
 
@@ -113,12 +113,12 @@ CREATE INDEX idx_end_date ON booking(end_date);
 CREATE INDEX idx_booking_price ON booking(booking_price);
 CREATE INDEX idx_payment_status ON booking(payment_status);
 
-CREATE TABLE IF NOT EXISTS `option_booking` (
-	`id_option_booking` INTEGER NOT NULL AUTO_INCREMENT UNIQUE,
+CREATE TABLE IF NOT EXISTS `service_booking` (
+	`id_service_booking` INTEGER NOT NULL AUTO_INCREMENT UNIQUE,
 	`id_booking` INTEGER NOT NULL,
-	`id_option` INTEGER NOT NULL,
-	`option_quantity` INTEGER NOT NULL,
-	PRIMARY KEY(`id_option_booking`)
+	`id_service` INTEGER NOT NULL,
+	`service_quantity` INTEGER NOT NULL,
+	PRIMARY KEY(`id_service_booking`)
 );
 
 
@@ -169,17 +169,17 @@ ADD FOREIGN KEY(`id_promocode`) REFERENCES `promocode`(`id_pomocode`);
 ALTER TABLE `room`
 ADD FOREIGN KEY(`id_type`) REFERENCES `room_type`(`id_type`);
 
-ALTER TABLE `option_booking`
+ALTER TABLE `service_booking`
 ADD FOREIGN KEY(`id_booking`) REFERENCES `booking`(`id_booking`);
 
-ALTER TABLE `option_booking`
-ADD FOREIGN KEY(`id_option`) REFERENCES `option`(`id_option`);
+ALTER TABLE `service_booking`
+ADD FOREIGN KEY(`id_service`) REFERENCES `service`(`id_service`);
 
-ALTER TABLE `option_room_type`
+ALTER TABLE `service_room_type`
 ADD FOREIGN KEY(`id_type`) REFERENCES `room_type`(`id_type`);
 
-ALTER TABLE `option_room_type`
-ADD FOREIGN KEY(`id_option`) REFERENCES `option`(`id_option`);
+ALTER TABLE `service_room_type`
+ADD FOREIGN KEY(`id_service`) REFERENCES `service`(`id_service`);
 
 ALTER TABLE `client`
 ADD CONSTRAINT check_review_note CHECK (review_note IS NULL OR review_note BETWEEN 1 AND 10);

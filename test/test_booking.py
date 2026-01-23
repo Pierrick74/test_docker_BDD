@@ -273,16 +273,16 @@ class TestBookingTableStructure:
         assert result is not None, "relation client fail"
 
 
-    def test_relation_option_booking(self, db_connection):
+    def test_relation_service_booking(self, db_connection):
         cursor = db_connection.cursor()
         cursor.execute("""
-            SELECT o.id_booking
+            SELECT s.id_booking
             FROM booking b
-            JOIN option_booking o ON b.id_booking = o.id_booking
+            JOIN service_booking s ON b.id_booking = s.id_booking
             WHERE b.id_booking = 1
         """)
         result = cursor.fetchone()
-        assert result is not None, "relation option_booking fail"
+        assert result is not None, "relation service_booking fail"
 
 
     def test_relation_room(self, db_connection):
