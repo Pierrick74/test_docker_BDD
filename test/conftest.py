@@ -1,7 +1,6 @@
 import pytest
 import mysql.connector
 import os
-from generators import seed_database
 
 MYSQL_CONFIG = {
     'host': os.environ['MYSQL_HOST'],
@@ -10,7 +9,8 @@ MYSQL_CONFIG = {
     'password': os.environ['MYSQL_PASSWORD'],
     'database': os.environ['MYSQL_DATABASE'],
     'charset': 'utf8mb4',
-    'consume_results': True
+    'consume_results': True,
+    'autocommit': False
 }
 
 
@@ -20,14 +20,11 @@ def db_connection():
     yield conn
     conn.close()
 
-@pytest.fixture(scope="session", autouse=True)
-def seeded_db(db_connection):
-    """
-    Genere les donnees fake UNE SEULE FOIS avant tous les tests.
-    """
-    cursor = db_connection.cursor()
-    seed_database(cursor)
-    db_connection.commit()
-    cursor.close()
+
+@pytest.fixture(autouse=True)
+def rollback_after_test(db_connection):
+    """Rollback toutes les modifications apres chaque test."""
+    yield
+    db_connection.rollback()
 
 
