@@ -1,0 +1,41 @@
+stages:
+  - test
+  - deploy
+
+variables:
+  DOCKER_DRIVER: overlay2
+  DOCKER_TLS_CERTDIR: ""
+
+test:
+  stage: test
+  image: docker:24-cli
+  services:
+    - docker:24-dind
+  before_script:
+    - apk add --no-cache docker-compose
+    - mkdir -p reports
+  script:
+    - docker-compose build
+    - docker-compose up --abort-on-container-exit --exit-code-from tests
+  after_script:
+    - docker-compose down -v || true
+  artifacts:
+    when: always
+    paths:
+      - reports/
+    expire_in: 1 week
+
+pages:
+  stage: deploy
+  image: alpine:latest
+  needs:
+    - job: test
+      artifacts: true
+  script:
+    - mkdir -p public
+    - cp -r reports/* public/ || echo "No reports found"
+  artifacts:
+    paths:
+      - public
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
