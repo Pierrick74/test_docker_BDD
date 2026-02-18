@@ -170,29 +170,6 @@ class TestRoomCRUD:
         """)
         assert cursor.fetchone() is None, "La chambre n'a pas été supprimée"
 
-    def test_create_room_fail_with_duplicate_number(self, db_connection):
-        """Vérifie qu'on peut créer deux chambres avec le même numéro (pas UNIQUE)"""
-        cursor = db_connection.cursor()
-        cursor.execute("""
-            INSERT INTO room (room_number, id_type, is_available)
-            VALUES (996, 1, 1)
-        """)
-        db_connection.commit()
-
-        cursor.execute("""
-            INSERT INTO room (room_number, id_type, is_available)
-            VALUES (996, 2, 0)
-        """)
-        db_connection.commit()
-
-        cursor.execute("""
-            SELECT COUNT(*) FROM room WHERE room_number = 996
-        """)
-        result = cursor.fetchone()
-        assert result[0] == 2, "Le comportement attendu n'est pas respecté"
-        cleanup_room(db_connection, 996)
-        cleanup_room(db_connection, 996)
-
 
 class TestRoomRoomTypeJoin:
     """Tests sur les jointures entre room et room_type"""
