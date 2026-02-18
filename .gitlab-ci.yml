@@ -17,6 +17,7 @@ test:
   script:
     - docker-compose build
     - docker-compose up --abort-on-container-exit --exit-code-from tests
+    - docker cp artichaut-tests:/app/reports/. ./reports/ || true
   after_script:
     - docker-compose down -v || true
   artifacts:
@@ -25,17 +26,16 @@ test:
       - reports/
     expire_in: 1 week
 
-pages:
+create-pages:
   stage: deploy
   image: alpine:latest
+  pages:
+    publish: public
   needs:
     - job: test
       artifacts: true
   script:
     - mkdir -p public
     - cp -r reports/* public/ || echo "No reports found"
-  artifacts:
-    paths:
-      - public
   rules:
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH
